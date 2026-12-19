@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>센서는 항상 옳을까? | AI 2041</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#fcfaf4;--ink:#222;--blue:#224f78;--rust:#ad5032;--line:#d0cec3}
+body{margin:0;background:#e7e5de;color:var(--ink);font-family:"Pretendard","Malgun Gothic",sans-serif;line-height:1.65}
+button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #397db8;outline-offset:3px}
+a{color:var(--blue);text-underline-offset:3px}
+[hidden]{display:none!important}
+header,main{max-width:1050px;margin:auto;padding:15px 18px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px double #333}
+header strong{font-family:Georgia,"Batang",serif;font-size:23px}header small{color:#666;text-align:right}
+nav{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+nav button,.btn,.controls button{border:1px solid #555;background:var(--paper);color:#222;padding:9px 15px;border-radius:2px}
+nav button{padding:6px 10px;font-size:13px}
+nav button.active,.primary{background:#222!important;color:white!important}
+nav .sound{margin-left:auto}
+.book{position:relative;perspective:1800px;box-shadow:0 14px 40px #0002;overflow:hidden;background:var(--paper)}
+.page{display:none;min-height:650px;padding:clamp(25px,5vw,50px);border:1px solid #d8d4c7;background:linear-gradient(90deg,#e9e3d155,transparent 5%,transparent 97%,#e1dbcc66),var(--paper)}
+.page.active{display:block}
+.page.reveal{animation:reveal .55s ease-out}
+@keyframes reveal{from{opacity:.72;filter:brightness(.88)}to{opacity:1;filter:none}}
+.flip-copy{display:block!important;position:absolute!important;inset:0;z-index:10;overflow:hidden;pointer-events:none;transform-origin:left center;backface-visibility:hidden;animation:turn .65s cubic-bezier(.3,.05,.3,1) forwards;box-shadow:15px 0 27px #0005}
+.flip-copy.reverse{transform-origin:right center;animation-name:turnBack}
+.flip-copy:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000 45%,#0003 90%,#fff8);animation:shade .65s ease both;pointer-events:none}
+@keyframes turn{0%{transform:rotateY(0)}100%{transform:rotateY(-100deg)}}
+@keyframes turnBack{0%{transform:rotateY(0)}100%{transform:rotateY(100deg)}}
+@keyframes shade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){*,*:after{animation:none!important;scroll-behavior:auto!important}}
+.kicker{font-size:13px;font-weight:bold;color:var(--blue);border-bottom:1px solid var(--line);padding-bottom:10px;margin:0 0 23px}
+h1,h2{font-family:"Batang",Georgia,serif;line-height:1.2;letter-spacing:-.055em;margin:0 0 22px}
+h1{font-size:clamp(44px,7vw,82px)}
+h2{font-size:clamp(31px,5vw,51px)}
+h3{font-size:19px;margin:0 0 10px}
+p{margin:0 0 15px}.lead{font-size:20px}.small{font-size:13px;color:#666}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:25px;align-items:start}
+.panel{padding:18px;border:1px solid var(--line);background:#fff9}
+.callout{padding:15px;border-left:4px solid var(--blue);background:#e7eef3;margin:15px 0}
+.warn{border-color:var(--rust);background:#faede5}
+.formula{background:#eeeee6;text-align:center;padding:13px;font:22px Georgia,serif;margin:12px 0;overflow-wrap:anywhere}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+.folio{display:flex;justify-content:space-between;gap:10px;margin-top:25px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:#666}
+.controls{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:13px}
+.read{display:block;margin:26px auto 0;padding:13px 35px;background:#222;color:white;border:0;font-weight:bold;font-size:17px}
+.cover{text-align:left}.cover .author{font-size:20px;font-weight:700}
+.road{height:260px;position:relative;background:#333b3b;overflow:hidden;border:8px solid #e0dace}
+.road:before{content:"";position:absolute;left:49%;width:3px;height:100%;background:repeating-linear-gradient(0deg,#fff9 0 25px,transparent 25px 50px)}
+.car,.target{position:absolute;left:50%;transform:translateX(-50%);border-radius:15px;background:#ddd;border:2px solid #222;width:62px;height:104px;bottom:20px;z-index:2}
+.car:before,.target:before{content:"";position:absolute;top:20px;left:7px;right:7px;height:25px;border-radius:5px;background:#40505d}
+.target{background:#a66a50;width:49px;height:70px;bottom:auto;top:14px}
+.beam{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);width:220px;height:157px;clip-path:polygon(50% 100%,0 0,100% 0);background:#64b7e355}
+.flow div{padding:10px 12px;border:1px solid var(--line);text-align:center;background:white}.flow b{display:block;text-align:center;color:var(--blue);font-size:21px}
+.slider{margin:16px 0}.slider label{display:flex;justify-content:space-between;gap:7px;font-size:14px;font-weight:bold}
+output{color:var(--blue)}input[type=range]{width:100%;accent-color:var(--blue)}
+.preset{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.preset button{border:1px solid #aaa;padding:7px 10px;background:white}
+.preset button.active{background:#222;color:white}
+.number{font-size:clamp(26px,4vw,40px);font-weight:bold;color:var(--blue);line-height:1.25;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.stats>div{border-top:1px solid var(--line);padding-top:9px}
+canvas{display:block;width:100%;height:230px;background:white;border:1px solid #ddd}
+.legend{display:flex;flex-wrap:wrap;gap:9px;font-size:12px;margin-top:10px}.legend i{display:inline-block;width:10px;height:10px;margin-right:5px}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;margin:13px 0;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--line);padding:8px;text-align:center}th{background:#efeee7}
+.bars{display:grid;gap:11px;margin:15px 0}.bar{display:grid;grid-template-columns:90px 1fr 68px;gap:8px;align-items:center;font-size:13px}
+.track{height:17px;background:#e7e5dc}.fill{height:100%;transition:width .2s}.val{text-align:right;font-weight:bold}
+@media(max-width:690px){main,header{padding:10px}.grid{grid-template-columns:1fr;gap:18px}.page{min-height:0;padding:23px 17px}header strong{font-size:19px}header small{font-size:10px}.panel{padding:12px}.bar{grid-template-columns:76px 1fr 54px}nav .sound{margin-left:0}.controls button{padding:8px}.road{height:220px}}
+</style>
+</head>
+<body>
+<header><strong>공학 탐구 신문</strong><small>AI 2041 후속 탐구<br>교과 연계 심화 탐구</small></header>
+<main>
+<nav id="nav" hidden aria-label="목차"></nav>
+<div class="book" id="book">
+
+<!-- 1. 표지 -->
+<section class="page cover active" id="p1">
+<p class="kicker">자율주행 · 센서 융합</p>
+<div class="grid">
+<div><h1>센서는<br>항상 옳을까?</h1>
+<p class="lead">센서가 많아지면 자율주행차의 판단은 항상 더 정확해질까?</p>
+<hr><h3>탐구 주제</h3>
+<p>자율주행 센서 융합 방식에 따른 거리 측정 오차 및 충돌 위험도 판단 정확도 분석</p>
+<p class="author">20120 박현석</p></div>
+<div><div class="road" role="img" aria-label="차량과 센서 탐지 영역의 원리 도식"><div class="beam"></div><div class="target"></div><div class="car"></div></div>
+<p class="small">센서의 탐지 영역을 단순화한 개념도</p></div>
+</div>
+<button class="read" id="read">카드뉴스 읽기 →</button>
+<div class="folio"><span>『AI 2041』 심화 탐구</span><span>01 / 08</span></div>
+</section>
+
+<!-- 2. 탐구 동기 -->
+<section class="page" id="p2">
+<p class="kicker">02 · 탐구 동기</p><h2>1학기 탐구에서 발견한 한계</h2>
+<div class="grid">
+<div><p class="lead">『AI 2041』을 읽고 차량의 속도·거리·노면 상태를 이용한 충돌 위험도 시뮬레이터를 제작하였다.</p>
+<div class="formula">정지거리 = vt + v²/(2μg)</div>
+<p class="small">v: 차량 속도(m/s), t: 반응시간(s), μ: 노면 마찰계수, g: 중력가속도(m/s²). 기존 교육용 단순화 모형.</p>
+<p>하지만 센서에서 입력되는 거리값은 정확하다고 가정했다.</p>
+<div class="callout"><b>탐구 질문</b><br>센서별 측정 오차와 신뢰도를 고려한 융합 방식은 위험도 분류 오류를 줄일 수 있을까?</div>
+<a class="btn" href="https://1004loveseok.github.io/autonomous-risk-simulator/" target="_blank" rel="noopener">1학기 시뮬레이터 열기 ↗</a>
+</div>
+<div class="panel"><h3>기존 모델 구조</h3><div class="flow"><div>속도 · 거리 · 노면 상태 입력</div><b>↓</b><div>정지거리와 안전여유거리 계산</div><b>↓</b><div>위험 · 주의 · 안전 판단</div></div>
+<div class="callout warn"><b>기존 한계</b><br>입력되는 센서 측정값의 오차를 고려하지 않았다.</div></div>
+</div><div class="folio"><span>기존 탐구 → 새로운 질문</span><span>02 / 08</span></div>
+</section>
+
+<!-- 3. 센서 -->
+<section class="page" id="p3">
+<p class="kicker">03 · 이론적 배경</p><h2>같은 거리, 다른 측정 원리</h2>
+<div class="grid">
+<div class="panel"><h3>Radar | 레이더</h3><canvas id="radarCanvas"></canvas><p>전파의 반사 신호로 거리와 상대속도 등을 측정한다.</p><p class="small">전파의 반사 특성 및 환경에 따라 오차가 달라진다.</p></div>
+<div class="panel"><h3>LiDAR | 라이다</h3><canvas id="lidarCanvas"></canvas><p>레이저의 반사 신호로 거리와 공간 정보를 측정한다.</p><p class="small">시야가 제한된 환경에서는 측정이 어려워질 수 있다.</p></div>
+</div>
+<div class="callout">센서마다 오차 특성이 다르므로, 정보를 결합하는 방식과 신뢰도 평가가 중요하다.</div>
+<p class="small">자료: ETRI 자율 주행 자동차 기술 동향(2013), 주야/전천후 비디오 SAR 연구(2020).</p>
+<div class="folio"><span>센서의 물리적 원리</span><span>03 / 08</span></div>
+</section>
+
+<!-- 4. 가설 및 가중평균 -->
+<section class="page" id="p4">
+<p class="kicker">04 · 초기 가설과 원리</p><h2>두 측정값을 어떻게 결합할까?</h2>
+<p><b>초기 가설:</b> 센서 결합은 단일 센서보다 오차를 줄이며, 신뢰도 가중평균은 단순 평균보다 정확할 것이다.</p>
+<div class="grid">
+<div class="panel"><h3>실제 거리 30m 가정</h3>
+<div class="slider"><label for="rd">레이더 측정값 <output id="rdOut"></output></label><input id="rd" type="range" min="25" max="35" step=".1" value="29"></div>
+<div class="slider"><label for="ld">라이다 측정값 <output id="ldOut"></output></label><input id="ld" type="range" min="25" max="35" step=".1" value="33"></div>
+<div class="slider"><label for="weight">레이더 가중치 <output id="weightOut"></output></label><input id="weight" type="range" min="0" max="100" step="1" value="75"></div>
+<button class="btn" id="reset">초기화</button></div>
+<div class="panel"><h3>두 방식의 결과</h3><div class="stats"><div>단순 평균<div class="number" id="simple"></div><small id="simpleErr"></small></div><div>가중평균<div class="number" id="weighted"></div><small id="weightedErr"></small></div></div><canvas id="distanceCanvas"></canvas><p id="weightNote" class="small"></p></div>
+</div>
+<div class="formula">d̂ = wᵣdᵣ + (1−wᵣ)dₗ</div>
+<p class="small">d̂: 융합 거리 추정값, dᵣ: 레이더 측정 거리, dₗ: 라이다 측정 거리, wᵣ: 레이더 가중치(0~1), 1−wᵣ: 라이다 가중치.</p>
+<p class="small">실제 분석은 보정 오차 분산 Vᵣ, Vₗ을 이용하여 wᵣ = (1/Vᵣ)/(1/Vᵣ + 1/Vₗ)로 계산하였다. 원리 체험에서는 독자가 가중치를 바꿀 수 있다.</p>
+<div class="folio"><span>가중평균 원리 체험</span><span>04 / 08</span></div>
+</section>
+
+<!-- 5. 실험 설계 -->
+<section class="page" id="p5">
+<p class="kicker">05 · 실험 설계</p><h2>오차의 크기와 편향을 바꾸어 보자</h2>
+<p>보정용 데이터 1,000개와 별도의 평가용 데이터 5,000개를 생성하여 네 가지 측정 방식을 비교한다.</p>
+<div class="grid">
+<div class="panel"><h3>가상 실험 조건</h3>
+<div class="preset"><button data-preset="A">A · 작은 오차</button><button data-preset="B">B · 큰 오차</button><button data-preset="C">C · 편향</button></div>
+<div class="slider"><label for="rs">레이더 오차 표준편차 <output id="rsOut"></output></label><input id="rs" type="range" min=".1" max="3" step=".1" value=".6"></div>
+<div class="slider"><label for="ls">라이다 오차 표준편차 <output id="lsOut"></output></label><input id="ls" type="range" min=".1" max="3" step=".1" value=".3"></div>
+<div class="slider"><label for="bias">라이다 편향 <output id="biasOut"></output></label><input id="bias" type="range" min="-3" max="3" step=".1" value="0"></div>
+<div class="stats"><div>레이더 가중치<div class="number" id="wr"></div></div><div>라이다 가중치<div class="number" id="wl"></div></div></div>
+</div>
+<div><h3>센서별 측정 오차(m)</h3><canvas id="scatter"></canvas><div class="legend" id="scatterLegend"></div><div class="callout" id="labNote"></div><button class="btn" id="seeResults">내 실험 결과 보기 →</button></div>
+</div>
+<div class="table-wrap"><table><thead><tr><th>조건</th><th>레이더 표준편차</th><th>라이다 표준편차</th><th>라이다 편향</th></tr></thead><tbody><tr><td>A</td><td>0.6m</td><td>0.3m</td><td>0m</td></tr><tr><td>B</td><td>0.6m</td><td>2.0m</td><td>0m</td></tr><tr><td>C</td><td>0.6m</td><td>0.3m</td><td>+1.5m</td></tr></tbody></table></div>
+<p class="small">무작위 오차는 독립적인 정규분포로 생성했다. 편향은 보정 이후에 발생한다고 가정한다. 위 값은 실측 사양이 아니다. 웹 실험은 Colab과 다른 난수 생성기를 사용한다.</p>
+<div class="folio"><span>Python 분석의 웹 기반 재현</span><span>05 / 08</span></div>
+</section>
+
+<!-- 6. MSE -->
+<section class="page" id="p6">
+<p class="kicker">06 · 분석 결과 1</p><h2>가중평균은 오차를 줄였을까?</h2>
+<div class="formula">MSE = Σ(측정 거리 − 실제 거리)² / n</div>
+<p class="small">평균제곱오차(MSE, m²)가 작을수록 거리 추정 오차가 작다.</p>
+<div class="preset"><button data-mode="reference">Colab 보고서 결과</button><button data-mode="live">내가 조작한 실험 결과</button></div>
+<div class="grid"><div><canvas id="mseCanvas"></canvas><div class="legend" id="mseLegend"></div><div class="table-wrap" id="mseTable"></div></div>
+<div><div class="panel" id="mseSummary"></div><div class="callout warn"><b>조건 C의 반례:</b> 라이다의 분산이 작더라도 미반영 편향 때문에 가중평균의 오차가 증가할 수 있다.</div></div></div>
+<div class="folio"><span>거리 측정 오차 비교 · m²</span><span>06 / 08</span></div>
+</section>
+
+<!-- 7. 분류 일치율 -->
+<section class="page" id="p7">
+<p class="kicker">07 · 분석 결과 2 및 가설 수정</p><h2>센서 융합이 항상 유리하지는 않았다</h2>
+<p>오차 없는 거리를 기존 교육용 판단식에 입력한 기준 분류와 각 방식의 분류 결과를 비교하였다.</p>
+<div class="preset"><button data-mode="reference">Colab 보고서 결과</button><button data-mode="live">내가 조작한 실험 결과</button></div>
+<div class="grid"><div><canvas id="accCanvas"></canvas><div class="legend" id="accLegend"></div><div class="table-wrap" id="accTable"></div></div><div><div class="panel" id="accSummary"></div><div class="callout"><b>수정 가설:</b> 독립적이고 평균이 0인 무작위 오차와 적절한 분산 추정이 전제되면 가중평균은 유용하지만, 보정되지 않은 편향이 발생하면 오차가 증가할 수 있다.</div></div></div>
+<p class="small">분류 일치율은 1학기 교육용 모델의 기준 분류와 일치한 비율이다. 실제 차량 안전성의 검증 결과는 아니다.</p>
+<div class="folio"><span>가설 검증과 수정</span><span>07 / 08</span></div>
+</section>
+
+<!-- 8. 결론 -->
+<section class="page" id="p8">
+<p class="kicker">08 · 결론 및 후속 탐구</p><h2>중요한 것은 센서의 수가 아니라 정보의 신뢰도이다.</h2>
+<div class="grid"><div><h3>탐구 결론</h3><p>A·B에서는 가중평균이 가장 좋은 결과를 보였으나 C에서는 지속적인 편향으로 오히려 성능이 떨어졌다.</p><div class="callout">측정값이 일정하다고 해서 실제값에 반드시 가까운 것은 아니다. 분산과 편향을 함께 고려해야 한다.</div></div>
+<div><h3>탐구의 한계</h3><p>가상 정규분포와 단순화된 기준을 사용했다. 실제 차량 운동, 센서 상관관계와 검출 실패는 반영되지 않았다.</p><h3>후속 탐구</h3><p>편향 탐지·보정, 동적 가중치 및 공개 센서 데이터 분석.</p></div></div>
+<hr><h3>참고 자료</h3>
+<ol class="small">
+<li>리카이푸·천치우판, 『AI 2041』, 한빛비즈.</li>
+<li><a href="https://ksp.etri.re.kr/ksp/article/read?id=11837" target="_blank" rel="noopener">ETRI, 자율 주행 자동차 기술 동향(2013)</a>, 35~44쪽.</li>
+<li><a href="https://ksp.etri.re.kr/ksp/report/read?id=18269" target="_blank" rel="noopener">ETRI, 주야/전천후 비디오 SAR 기술 연구(2020)</a>.</li>
+<li><a href="https://www.nist.gov/system/files/documents/2017/05/09/combine-1.pdf#page=27" target="_blank" rel="noopener">James Yen, Combining Information, NIST(2002)</a>, 27쪽.</li>
+<li>직접 실행한 Python/Colab 분석, 난수 시드 42, 조건당 평가 데이터 5,000개.</li></ol>
+<div class="folio"><span>20120 박현석</span><span>08 / 08</span></div>
+</section>
+</div>
+<div class="controls" id="controls" hidden><button id="prev">← 이전</button><span id="pageCount" aria-live="polite"></span><button id="next" class="primary">다음 →</button></div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const pages = Array.from(document.querySelectorAll(".book > .page"));
+const titles = ["표지","탐구 동기","센서 원리","가중평균","가상 실험","오차 분석","가설 수정","결론"];
+const names = ["레이더","라이다","단순 평균","가중평균"];
+const colors = ["#224f78","#ad5032","#53765f","#6e617c"];
+let page=0, mode="reference", muted=false, audio=null, flip=null;
+let live={};
+const reference=[
+ {name:"A",mse:[.358,.091,.114,.074],acc:[95.80,97.72,97.66,98.00]},
+ {name:"B",mse:[.368,4.065,1.107,.337],acc:[95.72,85.00,92.60,96.04]},
+ {name:"C",mse:[.369,2.330,.667,1.492],acc:[96.02,85.92,92.80,88.58]}
+];
+titles.forEach((title,i)=>{
+ const b=document.createElement("button");
+ b.textContent=(i+1)+". "+title;b.onclick=()=>go(i);$("nav").appendChild(b);
+});
+const navButtons=Array.from($("nav").children);
+const soundButton=document.createElement("button");
+soundButton.className="sound";soundButton.textContent="소리 ON";
+soundButton.onclick=()=>{muted=!muted;soundButton.textContent=muted?"소리 OFF":"소리 ON";if(!muted)paperSound()};
+$("nav").appendChild(soundButton);
+
+/* 종이 소리: 외부 음원 없이 짧은 바스락 소리 합성 */
+function paperSound(){
+ if(muted)return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  audio=audio||new AC();if(audio.state==="suspended")audio.resume().catch(()=>{});
+  const count=Math.floor(audio.sampleRate*.48),buffer=audio.createBuffer(1,count,audio.sampleRate),arr=buffer.getChannelData(0);
+  for(let i=0;i<count;i++){const t=i/count;arr[i]=(Math.random()*2-1)*Math.sin(Math.PI*t)*(0.45+0.55*Math.abs(Math.sin(t*24)))}
+  const source=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();
+  source.buffer=buffer;filter.type="bandpass";filter.frequency.value=1700;filter.Q.value=.6;gain.gain.value=.23;
+  source.connect(filter);filter.connect(gain);gain.connect(audio.destination);source.start();
+ }catch(e){/* 소리 실패가 페이지 이동을 막지 않도록 처리 */}
+}
+function go(i,animate=true){
+ i=Math.max(0,Math.min(7,i));const old=page;
+ if(flip){flip.remove();flip=null}
+ if(animate&&i!==old){
+  paperSound();
+  if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+   flip=pages[old].cloneNode(true);flip.removeAttribute("id");flip.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));
+   flip.className="page flip-copy"+(i<old?" reverse":"");flip.setAttribute("aria-hidden","true");flip.inert=true;
+   $("book").appendChild(flip);const copy=flip;copy.addEventListener("animationend",()=>{copy.remove();if(flip===copy)flip=null},{once:true});
+   setTimeout(()=>{copy.remove();if(flip===copy)flip=null},750);
+  }
+ }
+ page=i;pages.forEach((p,j)=>{p.classList.toggle("active",j===i);p.classList.remove("reveal");p.setAttribute("aria-hidden",j===i?"false":"true")});
+ if(animate&&i!==old)pages[i].classList.add("reveal");
+ $("nav").hidden=i===0;$("controls").hidden=i===0;
+ navButtons.forEach((b,j)=>b.classList.toggle("active",j===i));
+ $("pageCount").textContent=(i+1)+" / 8";$("next").textContent=i===7?"표지로 ↺":"다음 →";
+ window.scrollTo(0,0);requestAnimationFrame(draw);
+}
+$("read").onclick=()=>go(1);
+$("prev").onclick=()=>go(page-1);
+$("next").onclick=()=>go(page===7?0:page+1);
+document.addEventListener("keydown",e=>{
+ if(["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName))return;
+ if(e.key==="ArrowRight"){e.preventDefault();go(page===7?0:page+1)}
+ if(e.key==="ArrowLeft"){e.preventDefault();go(page-1)}
+});
+let touch=null;
+$("book").addEventListener("touchstart",e=>{touch=e.target.closest("button,input,a")?null:[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
+$("book").addEventListener("touchend",e=>{if(!touch)return;const dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];touch=null;if(Math.abs(dx)>75&&Math.abs(dx)>1.5*Math.abs(dy))go(page+(dx<0?1:-1))},{passive:true});
+const num=id=>Number($(id).value);
+function canvas(id){
+ const el=$(id),r=el.getBoundingClientRect();if(!r.width||!r.height)return null;
+ const d=Math.min(window.devicePixelRatio||1,2);el.width=r.width*d;el.height=r.height*d;
+ const ctx=el.getContext("2d");ctx.scale(d,d);return {ctx,w:r.width,h:r.height};
+}
+function sensor(id,lidar){
+ const c=canvas(id);if(!c)return;const {ctx,w,h}=c,a=w*.2,b=w*.8,y=h*.5;
+ ctx.fillStyle="#35434c";ctx.fillRect(a-22,y-25,44,50);ctx.fillStyle="white";ctx.font="12px sans-serif";ctx.textAlign="center";ctx.fillText(lidar?"LiDAR":"Radar",a,y+4);
+ ctx.fillStyle="#888";ctx.fillRect(b-15,y-43,30,86);
+ ctx.strokeStyle=colors[lidar?1:0];ctx.lineWidth=2;
+ if(lidar){for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(a+22,y);ctx.lineTo(b-15,y+i*12);ctx.stroke()}}
+ else{for(let i=1;i<=3;i++){ctx.beginPath();ctx.ellipse(a+22,y,Math.max(1,(b-a-40)*i/3),20*i,0,-.65,.65);ctx.stroke()}}
+ ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(b-15,y+30);ctx.lineTo(a+22,y+18);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle="#333";ctx.fillText("센서",a,h-12);ctx.fillText("반사체",b,h-12);ctx.fillText("반사 신호",w/2,25);
+}
+function updateWeight(){
+ const r=num("rd"),l=num("ld"),w=num("weight")/100,s=(r+l)/2,f=w*r+(1-w)*l,x=Math.abs(s-30),y=Math.abs(f-30);
+ $("rdOut").textContent=r.toFixed(1)+"m";$("ldOut").textContent=l.toFixed(1)+"m";$("weightOut").textContent=Math.round(w*100)+"%";
+ $("simple").textContent=s.toFixed(2)+"m";$("weighted").textContent=f.toFixed(2)+"m";$("simpleErr").textContent="절대오차 "+x.toFixed(2)+"m";$("weightedErr").textContent="절대오차 "+y.toFixed(2)+"m";
+ $("weightNote").textContent=Math.abs(x-y)<1e-8?"두 방식의 오차가 같다.":y<x?"가중평균이 실제 거리에 더 가깝다.":"단순 평균이 실제 거리에 더 가깝다.";
+ const c=canvas("distanceCanvas");if(!c)return;const {ctx,w:cw,h}=c,L=78,R=15,pos=v=>L+(v-25)*(cw-L-R)/10;
+ ctx.setLineDash([4,4]);ctx.strokeStyle="#555";ctx.beginPath();ctx.moveTo(pos(30),22);ctx.lineTo(pos(30),h-23);ctx.stroke();ctx.setLineDash([]);
+ ctx.font="11px sans-serif";ctx.fillStyle="#333";ctx.textAlign="center";ctx.fillText("실제 30m",pos(30),15);
+ [r,l,s,f].forEach((v,j)=>{const yy=46+j*(h-72)/4;ctx.textAlign="left";ctx.fillStyle="#333";ctx.fillText(names[j],4,yy+4);ctx.strokeStyle="#ddd";ctx.beginPath();ctx.moveTo(L,yy);ctx.lineTo(cw-R,yy);ctx.stroke();ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(pos(v),yy,6,0,Math.PI*2);ctx.fill()});
+ ctx.fillStyle="#555";ctx.textAlign="center";[25,30,35].forEach(v=>ctx.fillText(v+"m",pos(v),h-7));
+}
+["rd","ld","weight"].forEach(id=>$(id).addEventListener("input",updateWeight));
+$("reset").onclick=()=>{$("rd").value=29;$("ld").value=33;$("weight").value=75;updateWeight()};
+
+/* 고정 난수 및 독립된 보정/평가 표본 */
+let seed=42;
+function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed+1)/4294967297}
+function normal(){return Math.sqrt(-2*Math.log(random()))*Math.cos(2*Math.PI*random())}
+const N=5000,NC=1000;
+const calR=Array.from({length:NC},normal),calL=Array.from({length:NC},normal),errR=Array.from({length:N},normal),errL=Array.from({length:N},normal),margin=Array.from({length:N},()=>-6+22*random());
+function variance(a){const m=a.reduce((s,v)=>s+v,0)/a.length;return a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1)}
+const vr0=variance(calR),vl0=variance(calL);
+function judge(m){return m<0?0:m<10?1:2}
+const presets={A:[.6,.3,0],B:[.6,2,0],C:[.6,.3,1.5]};
+function compute(){
+ const sr=num("rs"),sl=num("ls"),b=num("bias"),vr=vr0*sr*sr,vl=vl0*sl*sl,wr=vl/(vr+vl),wl=1-wr;
+ const mse=[0,0,0,0],acc=[0,0,0,0],under=[0,0,0,0],samples=[[],[],[],[]];
+ for(let i=0;i<N;i++){
+  const r=errR[i]*sr,l=errL[i]*sl+b,errors=[r,l,(r+l)/2,wr*r+wl*l],actual=judge(margin[i]);
+  errors.forEach((e,j)=>{const p=judge(margin[i]+e);mse[j]+=e*e;acc[j]+=Number(p===actual);under[j]+=Number(p>actual);if(i<40)samples[j].push(e)});
+ }
+ live={name:"내 실험",mse:mse.map(v=>v/N),acc:acc.map(v=>100*v/N),under:under.map(v=>100*v/N),samples};
+ $("rsOut").textContent=sr.toFixed(1)+"m";$("lsOut").textContent=sl.toFixed(1)+"m";$("biasOut").textContent=b.toFixed(1)+"m";
+ $("wr").textContent=(wr*100).toFixed(1)+"%";$("wl").textContent=(wl*100).toFixed(1)+"%";
+ const best=live.mse.indexOf(Math.min(...live.mse));$("labNote").textContent="현재 가장 낮은 MSE: "+names[best]+" / "+live.mse[best].toFixed(3)+" m²";
+ document.querySelectorAll("[data-preset]").forEach(el=>el.classList.toggle("active",presets[el.dataset.preset].every((v,j)=>Math.abs(v-[sr,sl,b][j])<1e-9)));
+ if(page===4)scatter();if(page===5||page===6)results();
+}
+document.querySelectorAll("[data-preset]").forEach(el=>el.onclick=()=>{const v=presets[el.dataset.preset];$("rs").value=v[0];$("ls").value=v[1];$("bias").value=v[2];compute()});
+["rs","ls","bias"].forEach(id=>$(id).addEventListener("input",compute));
+function setMode(m){mode=m;document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b.dataset.mode===m));if(page===5||page===6)results()}
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+$("seeResults").onclick=()=>{setMode("live");go(5)};
+function legend(id){$(id).innerHTML=names.map((n,j)=>'<span><i style="background:'+colors[j]+'"></i>'+n+'</span>').join("")}
+["scatterLegend","mseLegend","accLegend"].forEach(legend);
+function scatter(){
+ const c=canvas("scatter");if(!c)return;const {ctx,w,h}=c,L=39,R=10,T=12,B=28,ww=w-L-R,hh=h-T-B,max=Math.max(1,...live.samples.flat().map(Math.abs))*1.1;
+ ctx.font="11px sans-serif";ctx.textAlign="right";ctx.fillStyle="#555";
+ for(let j=0;j<=4;j++){const y=T+j*hh/4;ctx.strokeStyle="#ddd";ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke();ctx.fillText((max*(1-j/2)).toFixed(1),L-4,y+4)}
+ ctx.strokeStyle="#555";ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(L,T+hh/2);ctx.lineTo(w-R,T+hh/2);ctx.stroke();ctx.setLineDash([]);
+ live.samples.forEach((a,j)=>{ctx.fillStyle=colors[j];ctx.globalAlpha=.75;a.forEach((v,i)=>{ctx.beginPath();ctx.arc(L+(i+.5)*ww/40,T+(max-v)*hh/(2*max),2.6,0,Math.PI*2);ctx.fill()})});ctx.globalAlpha=1;ctx.textAlign="center";ctx.fillStyle="#555";ctx.fillText("표본 번호(1~40)",w/2,h-8);
+}
+function bars(id,rows,key){
+ const c=canvas(id);if(!c)return;const {ctx,w,h}=c,L=42,R=10,T=12,B=28,ww=w-L-R,hh=h-T-B;
+ const max=key==="acc"?100:Math.max(.1,...rows.flatMap(r=>r[key]))*1.12;
+ ctx.font="11px sans-serif";ctx.textAlign="right";ctx.fillStyle="#555";
+ for(let i=0;i<=4;i++){const y=T+hh*i/4,v=max*(1-i/4);ctx.strokeStyle="#ddd";ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke();ctx.fillText(key==="acc"?Math.round(v)+"%":v.toFixed(2),L-4,y+4)}
+ const g=ww/rows.length,bw=Math.min(45,g*.8/4);
+ rows.forEach((r,i)=>{const m=L+g*(i+.5);r[key].forEach((v,j)=>{const bh=v/max*hh;ctx.fillStyle=colors[j];ctx.fillRect(m+(j-2)*bw+1,T+hh-bh,Math.max(1,bw-2),bh)});ctx.textAlign="center";ctx.fillStyle="#555";ctx.fillText(r.name,m,h-8)});
+}
+function table(rows,key){
+ return '<table><thead><tr><th>모델</th>'+rows.map(r=>'<th>'+r.name+'</th>').join("")+'</tr></thead><tbody>'+names.map((n,j)=>'<tr><td>'+n+'</td>'+rows.map(r=>'<td>'+r[key][j].toFixed(key==="acc"?2:3)+(key==="acc"?"%":"")+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
+}
+function results(){
+ const rows=mode==="reference"?reference:[live];
+ if(page===5){bars("mseCanvas",rows,"mse");$("mseTable").innerHTML=table(rows,"mse");
+ if(mode==="reference")$("mseSummary").innerHTML='<h3>조건 B · 단순 평균 대비</h3><div class="number">69.6% 감소</div><p>1.107 → 0.337 m²</p><hr>A·B에서 가중평균의 MSE가 가장 작았지만 C에서는 레이더 단독(0.369)이 가중평균(1.492)보다 작았다.';
+ else{const best=live.mse.indexOf(Math.min(...live.mse));$("mseSummary").innerHTML='<h3>내 실험</h3><div class="number">'+live.mse[best].toFixed(3)+' m²</div><p>가장 낮은 MSE: '+names[best]+'</p><button class="btn" id="backM">변인 다시 조절</button>';$("backM").onclick=()=>go(4)}}
+ if(page===6){bars("accCanvas",rows,"acc");$("accTable").innerHTML=table(rows,"acc");
+ if(mode==="reference")$("accSummary").innerHTML='<h3>조건 C · 분류 일치율</h3><div class="stats"><div>레이더<div class="number">96.02%</div></div><div>가중평균<div class="number" style="color:#ad5032">88.58%</div></div></div><p>7.44%p 감소. 위험을 기준보다 낮게 분류한 비율도 레이더 2.14%, 가중평균 11.42%였다.</p>';
+ else{const best=live.acc.indexOf(Math.max(...live.acc));$("accSummary").innerHTML='<h3>내 실험</h3><div class="number">'+live.acc[best].toFixed(2)+'%</div><p>가장 높은 일치율: '+names[best]+'</p><p>가중평균의 위험 과소 분류 비율: '+live.under[3].toFixed(2)+'%</p><button class="btn" id="backA">변인 다시 조절</button>';$("backA").onclick=()=>go(4)}}
+}
+function draw(){if(page===2){sensor("radarCanvas",false);sensor("lidarCanvas",true)}if(page===3)updateWeight();if(page===4)scatter();if(page===5||page===6)results()}
+window.addEventListener("resize",()=>requestAnimationFrame(draw));
+updateWeight();compute();setMode("reference");go(0,false);
+</script>
+</body>
+</html>
